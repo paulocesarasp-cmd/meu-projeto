@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Assistente Virtual | Atacadista</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --azul: #1a3a5c;
+      --azul-claro: #2563a8;
+      --amarelo: #f5b800;
+      --amarelo-claro: #ffd84d;
+      --branco: #ffffff;
+      --cinza-claro: #f4f6fa;
+      --cinza-medio: #e2e8f0;
+      --cinza-texto: #64748b;
+      --sombra: 0 4px 24px rgba(26,58,92,0.10);
+    }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--cinza-claro);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    /* HEADER */
+    header {
+      width: 100%;
+      background: var(--azul);
+      padding: 0 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 64px;
+      box-shadow: var(--sombra);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .logo-icon {
+      width: 38px; height: 38px;
+      background: var(--amarelo);
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 20px;
+    }
+    .logo-text {
+      font-family: 'Syne', sans-serif;
+      font-weight: 800;
+      font-size: 1.15rem;
+      color: var(--branco);
+      letter-spacing: 0.5px;
+    }
+    .logo-text span { color: var(--amarelo); }
+    .header-badge {
+      background: rgba(245,184,0,0.15);
+      border: 1px solid var(--amarelo);
+      color: var(--amarelo-claro);
+      font-size: 0.75rem;
+      font-weight: 500;
+      padding: 4px 12px;
+      border-radius: 20px;
+      letter-spacing: 0.5px;
+    }
+
+    /* HERO */
+    .hero {
+      width: 100%;
+      max-width: 700px;
+      padding: 2.5rem 1.5rem 1rem;
+      text-align: center;
+    }
+    .hero h1 {
+      font-family: 'Syne', sans-serif;
+      font-size: 1.7rem;
+      font-weight: 800;
+      color: var(--azul);
+      margin-bottom: 0.4rem;
+    }
+    .hero p {
+      color: var(--cinza-texto);
+      font-size: 0.97rem;
+      font-weight: 300;
+    }
+
+    /* CHIPS de sugestão */
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: center;
+      margin: 1.2rem 0 0.5rem;
+    }
+    .chip {
+      background: var(--branco);
+      border: 1.5px solid var(--cinza-medio);
+      color: var(--azul-claro);
+      border-radius: 20px;
+      padding: 6px 16px;
+      font-size: 0.82rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.18s;
+    }
+    .chip:hover {
+      background: var(--azul-claro);
+      color: var(--branco);
+      border-color: var(--azul-claro);
+      transform: translateY(-1px);
+    }
+
+    /* CHAT */
+    .chat-container {
+      width: 100%;
+      max-width: 700px;
+      padding: 0 1.5rem 2rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .chat-box {
+      background: var(--branco);
+      border-radius: 18px;
+      box-shadow: var(--sombra);
+      min-height: 340px;
+      max-height: 420px;
+      overflow-y: auto;
+      padding: 1.5rem 1.2rem;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      scroll-behavior: smooth;
+    }
+
+    /* Mensagens */
+    .mensagem {
+      display: flex;
+      gap: 10px;
+      align-items: flex-end;
+      animation: fadeUp 0.25s ease;
+    }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .mensagem.usuario { flex-direction: row-reverse; }
+
+    .avatar {
+      width: 34px; height: 34px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 16px; flex-shrink: 0;
+    }
+    .avatar.bot  { background: var(--azul); }
+    .avatar.user { background: var(--amarelo); }
+
+    .bolha {
+      max-width: 78%;
+      padding: 11px 16px;
+      border-radius: 16px;
+      font-size: 0.92rem;
+      line-height: 1.55;
+    }
+    .mensagem.bot .bolha {
+      background: var(--cinza-claro);
+      color: var(--azul);
+      border-bottom-left-radius: 4px;
+    }
+    .mensagem.usuario .bolha {
+      background: var(--azul);
+      color: var(--branco);
+      border-bottom-right-radius: 4px;
+    }
+
+    /* Digitando */
+    .digitando .bolha {
+      display: flex; gap: 5px; align-items: center; padding: 14px 18px;
+    }
+    .dot {
+      width: 7px; height: 7px;
+      background: var(--azul-claro);
+      border-radius: 50%;
+      animation: bounce 1.2s infinite;
+    }
+    .dot:nth-child(2) { animation-delay: 0.2s; }
+    .dot:nth-child(3) { animation-delay: 0.4s; }
+    @keyframes bounce {
+      0%, 80%, 100% { transform: translateY(0); }
+      40% { transform: translateY(-7px); }
+    }
+
+    /* INPUT */
+    .input-area {
+      display: flex;
+      gap: 10px;
+      background: var(--branco);
+      border-radius: 14px;
+      box-shadow: var(--sombra);
+      padding: 10px 10px 10px 16px;
+      align-items: flex-end;
+    }
+    #inputMensagem {
+      flex: 1;
+      border: none;
+      outline: none;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.95rem;
+      color: var(--azul);
+      resize: none;
+      min-height: 40px;
+      max-height: 100px;
+      background: transparent;
+      line-height: 1.5;
+      padding-top: 8px;
+    }
+    #inputMensagem::placeholder { color: var(--cinza-texto); }
+
+    #btnEnviar {
+      width: 44px; height: 44px;
+      background: var(--azul);
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      transition: background 0.18s, transform 0.12s;
+      flex-shrink: 0;
+    }
+    #btnEnviar:hover  { background: var(--azul-claro); transform: scale(1.06); }
+    #btnEnviar:active { transform: scale(0.97); }
+    #btnEnviar svg { width: 20px; height: 20px; fill: var(--branco); }
+
+    /* FOOTER */
+    footer {
+      color: var(--cinza-texto);
+      font-size: 0.75rem;
+      text-align: center;
+      padding-bottom: 1.5rem;
+      opacity: 0.7;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="logo">
+      <div class="logo-icon">📦</div>
+      <div class="logo-text">Ataca<span>dist</span></div>
+    </div>
+    <span class="header-badge">Assistente Virtual</span>
+  </header>
+
+  <div class="hero">
+    <h1>Como posso te ajudar?</h1>
+    <p>Tire dúvidas sobre papelaria, escritório, informática e utilidades</p>
+    <div class="chips">
+      <button class="chip" onclick="enviarChip('Quais categorias de produtos vocês vendem?')">📦 Categorias</button>
+      <button class="chip" onclick="enviarChip('Como faço para me tornar um revendedor?')">🤝 Revendedor</button>
+      <button class="chip" onclick="enviarChip('Vocês trabalham com produtos de informática?')">💻 Informática</button>
+      <button class="chip" onclick="enviarChip('Como entro em contato com um vendedor?')">📞 Contato</button>
+    </div>
+  </div>
+
+  <div class="chat-container">
+    <div class="chat-box" id="chatBox">
+      <div class="mensagem bot">
+        <div class="avatar bot">🤖</div>
+        <div class="bolha">Olá! Sou o assistente virtual da nossa atacadista. Posso te ajudar com informações sobre nossos produtos de <strong>papelaria, escritório, informática e utilidades</strong>. Como posso te ajudar hoje?</div>
+      </div>
+    </div>
+
+    <div class="input-area">
+      <textarea id="inputMensagem" placeholder="Digite sua dúvida..." rows="1"></textarea>
+      <button id="btnEnviar" onclick="enviarMensagem()">
+        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+          <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/>
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <footer>Assistente com tecnologia Claude · Anthropic</footer>
+
+  <script>
+    const chatBox = document.getElementById('chatBox');
+    const input   = document.getElementById('inputMensagem');
+
+    // Auto-resize textarea
+    input.addEventListener('input', () => {
+      input.style.height = 'auto';
+      input.style.height = input.scrollHeight + 'px';
+    });
+
+    // Enter para enviar (Shift+Enter = nova linha)
+    input.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        enviarMensagem();
+      }
+    });
+
+    function enviarChip(texto) {
+      input.value = texto;
+      enviarMensagem();
+    }
+
+    function adicionarMensagem(texto, tipo) {
+      const div = document.createElement('div');
+      div.className = `mensagem ${tipo}`;
+      const avatar = tipo === 'bot' ? '🤖' : '👤';
+      const avatarClass = tipo === 'bot' ? 'bot' : 'user';
+      div.innerHTML = `
+        <div class="avatar ${avatarClass}">${avatar}</div>
+        <div class="bolha">${texto}</div>
+      `;
+      chatBox.appendChild(div);
+      chatBox.scrollTop = chatBox.scrollHeight;
+      return div;
+    }
+
+    function mostrarDigitando() {
+      const div = document.createElement('div');
+      div.className = 'mensagem bot digitando';
+      div.id = 'digitando';
+      div.innerHTML = `
+        <div class="avatar bot">🤖</div>
+        <div class="bolha">
+          <div class="dot"></div>
+          <div class="dot"></div>
+          <div class="dot"></div>
+        </div>
+      `;
+      chatBox.appendChild(div);
+      chatBox.scrollTop = chatBox.scrollHeight;
+    }
+
+    function removerDigitando() {
+      const el = document.getElementById('digitando');
+      if (el) el.remove();
+    }
+
+    async function enviarMensagem() {
+      const texto = input.value.trim();
+      if (!texto) return;
+
+      input.value = '';
+      input.style.height = 'auto';
+
+      adicionarMensagem(texto, 'usuario');
+      mostrarDigitando();
+
+      try {
+        const res = await fetch('/api/claude', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ mensagem: texto })
+        });
+
+        const data = await res.json();
+        removerDigitando();
+
+        if (data.resposta) {
+          // Formata quebras de linha
+          const formatado = data.resposta.replace(/\n/g, '<br>');
+          adicionarMensagem(formatado, 'bot');
+        } else {
+          adicionarMensagem('Desculpe, ocorreu um erro. Tente novamente.', 'bot');
+        }
+      } catch (err) {
+        removerDigitando();
+        adicionarMensagem('Erro de conexão. Verifique sua internet e tente novamente.', 'bot');
+      }
+    }
+  </script>
+
+</body>
+</html>
